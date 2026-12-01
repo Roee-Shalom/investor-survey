@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שאלון היכרות – משקיע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trading-terminal confidence; short friendly Hebrew copy
+   IDEA: a TradingView-style trading panel — each question is an order ticket
+   PICTURE: header chart pane with grid + price line; lottery cards as two-outcome tickets
+   COLOUR and TYPE: terminal night #131722, panels #1e222d, blue #2962ff, green #26a69a, red #ef5350; Rubik
+   LAYOUT: one calm column, sticky progress bar, big tappable chips, summary + WhatsApp at end */
+:root{color-scheme:dark;--bg:#131722;--pan:#1e222d;--pan2:#252a37;--ln:#2a2e39;--ink:#d1d4dc;--mut:#868c99;--blue:#2962ff;--grn:#26a69a;--red:#ef5350;--hi:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+header{padding:28px 0 8px}
+.tick{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 4px rgba(38,166,154,.18)}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:10px 0 8px;color:var(--hi);text-wrap:balance;font-weight:700}
+.lead{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.chart{background:var(--pan);border:1px solid var(--ln);border-radius:12px;height:150px;position:relative;overflow:hidden}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 0;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:500}
+.bar{position:sticky;top:0;z-index:5;background:rgba(19,23,34,.94);backdrop-filter:blur(6px);padding:10px 0;margin:18px 0 6px;border-bottom:1px solid var(--ln)}
+.bar .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+.track{height:6px;background:var(--pan2);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--grn));transition:width .3s}
+section{margin-top:26px}
+.sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+.sh h2{font-size:22px;margin:0;color:var(--hi);font-weight:700}
+.sh span{color:var(--mut);font-size:14px}
+.q{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px;margin:10px 0}
+.q.miss{border-color:var(--red)}
+.qt{font-weight:500;color:var(--hi);margin:0 0 4px}
+.qn{color:var(--blue);margin-inline-end:6px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opt{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--pan2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start;flex:1 1 calc(50% - 8px)}
+.opt:focus-visible,input:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--blue);background:rgba(41,98,255,.16);color:var(--hi)}
+.num{display:flex;align-items:center;gap:8px;margin-top:10px}
+input[type=number],textarea{width:100%;min-height:44px;font:inherit;font-size:16px;background:var(--pan2);color:var(--hi);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+.unit{color:var(--mut);white-space:nowrap}
+.lot{border-color:#323848}
+.tkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 4px}
+.cell{background:var(--pan2);border-radius:10px;padding:10px 12px}
+.cell small{display:block;color:var(--mut);font-size:13px}
+.cell b{font-size:22px;color:var(--hi);font-weight:700;white-space:nowrap}
+.price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border:1px dashed #3a4050}
+.price b{color:#ffb74d}
+.g b{color:var(--grn)}.r b{color:var(--ink)}
+.split{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--grn) 50%,#4a5060 50%);margin:2px 0 6px}
+.sub{margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
+.sub .qt{font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 20px;border-radius:10px;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;width:100%}
+.go{background:var(--blue);color:#fff;margin-top:24px}
+.wa{background:#25d366;color:#0b2a17}
+.cp{background:var(--pan2);color:var(--ink);border:1px solid var(--ln)}
+#done{display:none;margin-top:24px}
+#done.on{display:block}
+.okbox{background:var(--pan);border:1px solid var(--grn);border-radius:12px;padding:18px}
+.okbox h2{margin:0 0 6px;color:var(--hi);font-size:22px}
+.acts{display:grid;gap:10px;margin-top:14px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;font:13px/1.6 Rubik,sans-serif;color:var(--mut);max-height:260px;overflow:auto}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+.foot{color:var(--mut);font-size:13px;margin-top:28px;text-align:center}
+@media(max-width:420px){.opt{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="tick"><span class="dot"></span>שאלון היכרות · אנונימי · כ־7 דקות</div>
+  <h1>בוא נכיר אותך כמשקיע</h1>
+  <p class="lead">אין תשובות נכונות או לא נכונות. ענה לפי מה שבאמת מתאים לך, ובסוף שלח לי את התשובות בוואטסאפ בלחיצה.</p>
+  <div class="chart" aria-hidden="true"><svg id="cv"></svg></div>
+  <div class="meta"><span><b>3</b> חלקים</span><span><b>24</b> שאלות</span><span>בלי פרטים מזהים</span></div>
+</header>
+
+<div class="bar"><div class="row"><span id="pl">0 מתוך 0 נענו</span><span id="pp">0%</span></div><div class="track"><div class="fill" id="pf"></div></div></div>
+
+<form id="f" novalidate></form>
+
+<button class="btn go" id="send" type="button">סיימתי – הכן תשובות לשליחה</button>
+<div class="err" id="err" role="alert"></div>
+
+<div id="done">
+  <div class="okbox">
+    <h2>תודה! נשאר רק לשלוח</h2>
+    <p class="hint">התשובות מוכנות. לחיצה על הכפתור הירוק תפתח וואטסאפ עם הטקסט מוכן.</p>
+    <div class="acts">
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">שלח בוואטסאפ</a>
+      <button class="btn cp" id="cp" type="button">העתק את התשובות</button>
+    </div>
+    <pre id="out"></pre>
+  </div>
+</div>
+
+<p class="foot">השאלון הוא חלק ממטלה אקדמית בקורס ניהול השקעות, ואינו ייעוץ השקעות.</p>
+</div>
+
+<script>
+{
+const S=[
+ {t:'קצת עליך',s:'מצב אישי וכלכלי',q:[
+  {id:1,q:'בן כמה אתה?',k:'num',u:'שנים'},
+  {id:2,q:'מצב משפחתי – והאם מישהו תלוי בך כלכלית?',o:['רווק, אף אחד לא תלוי בי','בזוגיות, בלי תלויים','מישהו תלוי בי כלכלית']},
+  {id:3,q:'במה אתה עוסק?',o:['שכיר וסטודנט','שכיר','עצמאי','סטודנט בלבד']},
+  {id:4,q:'ההכנסה שלך קבועה או משתנה?',o:['קבועה','משתנה קצת','משתנה מאוד']},
+  {id:5,q:'כמה נשאר לך בממוצע בסוף חודש?',o:['כלום / במינוס','עד 1,000 ₪','1,000–3,000 ₪','מעל 3,000 ₪']},
+  {id:6,q:'יש לך כרית ביטחון נפרדת מהכסף שתשקיע?',o:['אין','עד 3 חודשי הוצאות','יותר מ־3 חודשים']},
+  {id:7,q:'יש לך התחייבויות כספיות משמעותיות?',o:['אין','הלוואת לימודים','הלוואה אחרת / משכנתה']},
+  {id:8,q:'אילו חסכונות או נכסים יש לך מעבר לכסף שתשקיע?',h:'אפשר לבחור כמה',m:1,o:['פיקדון / חיסכון בבנק','קרן השתלמות','פנסיה דרך העבודה','השקעות קיימות','אין']},
+  {id:9,q:'איזה סכום אתה מעוניין להשקיע?',o:['עד 20 אלף ₪','20–50 אלף ₪','50–100 אלף ₪','מעל 100 אלף ₪']},
+  {id:10,q:'מה הניסיון שלך בשוק ההון?',o:['אין בכלל','קצת – קרן / אפליקציה','משקיע באופן פעיל']},
+  {id:11,q:'באיזו תדירות תעקוב אחרי ההשקעה?',o:['כמעט לא','פעם בחודש','פעם בשבוע','כל יום']}
+ ]},
+ {t:'כמה תרחישים קצרים',s:'תחליט מהבטן',q:[
+  {id:12,k:'lot',p:1350},
+  {id:13,k:'lot',p:1650},
+  {id:14,k:'lot',p:1500},
+  {id:15,k:'num',q:'קיבלת כרטיס כזה (50% ל־300 ₪, 50% ל־2,700 ₪) בחינם. מה הסכום המינימלי שתסכים למכור אותו עבורו?',h:'כתוב סכום אחד – הנמוך ביותר שעוד היית מסכים לו',u:'₪'},
+  {id:16,q:'השקעת 30,000 ₪ ואחרי חודש התיק שווה 24,000 ₪ (ירידה של 20%). מה תעשה?',o:['מוכר הכל','מוכר חלק','מחכה','קונה עוד']},
+  {id:17,q:'איזה תיק היית בוחר? (שנה טובה / שנה רעה אפשריות)',k:'pf'}
+ ]},
+ {t:'תוכניות ומטרות',s:'למה הכסף ומתי תצטרך אותו',q:[
+  {id:18,q:'מה המטרה העיקרית של הכסף?',o:['הון עצמי לדירה','צמיחה לטווח ארוך','כרית לעתיד','מטרה אחרת']},
+  {id:19,q:'מתי להערכתך תזדקק לכסף?',o:['תוך שנה','1–3 שנים','3–7 שנים','יותר מ־7 שנים']},
+  {id:20,q:'תזדקק לכל הסכום בבת אחת או לחלקים ממנו?',o:['הכל בבת אחת','חלקים לאורך הזמן','עוד לא יודע']},
+  {id:21,q:'מה מתוכנן אצלך בשנים הקרובות?',h:'אפשר לבחור כמה',m:1,o:['רכישת דירה / שדרוג / שיפוץ','טיול גדול או נסיעה ממושכת','לימודים נוספים','חתונה','רכב','צמצום היקף העבודה','אין תוכניות כאלה']},
+  {id:22,q:'מה המטרה של ההשקעה מבחינתך?',o:['הגדלת ההון לטווח ארוך','הכנסה שוטפת','שהכסף יהיה זמין מיד']},
+  {id:23,q:'באילו תחומים או חברות ישראליות אתה מכיר, משתמש או מתחבר?',h:'אפשר לבחור כמה',m:1,o:['בנקים','טכנולוגיה','ביטחון','קמעונאות ומזון','נדל"ן','אנרגיה','ביטוח','תקשורת']},
+  {id:24,q:'משהו נוסף שחשוב שנדע? (לא חובה)',k:'txt',opt:1}
+ ]}
+];
+const WHY=['גובה הזכייה','הסיכוי לזכות','החשש להפסיד את מחיר הכרטיס','אחר'];
+const PF=[['A','+4%','−1%'],['B','+10%','−6%'],['C','+18%','−14%'],['D','+30%','−25%']];
+const A={};
+try{Object.assign(A,JSON.parse(localStorage.getItem('invq2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('invq2',JSON.stringify(A))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chips=(key,o,m)=>`<div class="opts" data-key="${key}"${m?' data-m="1"':''}>${o.map(x=>`<button type="button" class="opt" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('')}</div>`;
+let lotN=0;
+const qHtml=x=>{
+ if(x.k==='lot'){lotN++;return `<div class="q lot" id="q${x.id}"><p class="qt"><span class="qn">${x.id}.</span>תרחיש ${lotN}</p>
+  <p class="hint">נניח שזה כסף מהחיסכון שלך. היית קונה כרטיס?</p>
+  <div class="tkt"><div class="cell price"><small>מחיר כרטיס</small><b>${x.p.toLocaleString('he-IL')} ₪</b></div>
+  <div class="cell g"><small>סיכוי 50%</small><b>2,700 ₪</b></div><div class="cell r"><small>סיכוי 50%</small><b>300 ₪</b></div></div>
+  <div class="split" aria-hidden="true"></div>
+  ${chips(x.id,['כן, הייתי קונה','לא הייתי קונה'])}
+  <div class="sub"><p class="qt">מה הכי הכריע את ההחלטה?</p>${chips(x.id+'w',WHY)}<p class="qt" style="margin-top:12px">מדוע? במילים שלך (לא חובה)</p><textarea data-key="${x.id}t" style="min-height:60px"></textarea></div></div>`}
+ const h=x.h?`<p class="hint">${x.h}</p>`:'';
+ let body;
+ if(x.k==='num')body=`<div class="num"><input type="number" inputmode="numeric" id="i${x.id}" data-key="${x.id}"><span class="unit">${x.u}</span></div>`;
+ else if(x.k==='txt')body=`<textarea id="i${x.id}" data-key="${x.id}"></textarea>`;
+ else if(x.k==='pf')body=`<div class="opts" data-key="${x.id}">${PF.map(p=>`<button type="button" class="opt" data-v="תיק ${p[0]}" aria-pressed="false"><b>תיק ${p[0]}</b> · עד <span style="color:var(--grn)">${p[1]}</span> / עד <span style="color:var(--red)">${p[2]}</span></button>`).join('')}</div>`;
+ else body=chips(x.id,x.o,x.m);
+ return `<div class="q" id="q${x.id}"><p class="qt"><span class="qn">${x.id}.</span>${x.q}</p>${h}${body}</div>`};
+const f=document.getElementById('f');
+f.innerHTML=S.map((s,i)=>`<section><div class="sh"><h2>${['א','ב','ג'][i]}. ${s.t}</h2><span>${s.s}</span></div>${s.q.map(qHtml).join('')}</section>`).join('');
+const keys=[];S.forEach(s=>s.q.forEach(x=>{if(!x.opt){keys.push(String(x.id));if(x.k==='lot')keys.push(x.id+'w')}}));
+const has=k=>Array.isArray(A[k])?A[k].length>0:A[k]!==undefined&&A[k]!=='';
+const prog=()=>{const n=keys.filter(has).length,t=keys.length,p=Math.round(n/t*100);
+ document.getElementById('pl').textContent=`${n} מתוך ${t} נענו`;document.getElementById('pp').textContent=p+'%';document.getElementById('pf').style.width=p+'%'};
+const paint=()=>{f.querySelectorAll('.opts').forEach(g=>{const v=A[g.dataset.key];g.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(Array.isArray(v)?v.includes(b.dataset.v):v===b.dataset.v)))});
+ f.querySelectorAll('input,textarea').forEach(i=>{if(A[i.dataset.key]!==undefined)i.value=A[i.dataset.key]});prog()};
+f.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const g=b.parentElement,k=g.dataset.key,v=b.dataset.v;
+ if(g.dataset.m){let a=A[k]||[];const Z=['אין תוכניות כאלה','אין'];if(Z.includes(v))a=a.includes(v)?[]:[v];else{a=a.filter(x=>!Z.includes(x));a=a.includes(v)?a.filter(x=>x!==v):a.concat(v)}A[k]=a}
+ else A[k]=A[k]===v?undefined:v;
+ const q=b.closest('.q');q&&q.classList.remove('miss');save();paint()});
+f.addEventListener('input',e=>{const i=e.target;if(!i.dataset.key)return;A[i.dataset.key]=i.value.trim();i.closest('.q').classList.remove('miss');save();prog()});
+const fmt=v=>Array.isArray(v)?v.join(', '):(v??'—');
+const build=()=>{let n=0,L=['תשובות לשאלון המשקיע',''];
+ S.forEach((s,i)=>{L.push(`— ${['א','ב','ג'][i]}. ${s.t} —`);s.q.forEach(x=>{
+  if(x.k==='lot'){n++;L.push(`${x.id}. תרחיש ${n} (כרטיס ${x.p.toLocaleString('he-IL')} ₪): ${fmt(A[x.id])} | הכריע: ${fmt(A[x.id+'w'])}${A[x.id+'t']?' | מדוע: '+A[x.id+'t']:''}`)}
+  else if(x.id===15)L.push(`15. מחיר מכירה מינימלי לכרטיס: ${A[15]?Number(A[15]).toLocaleString('he-IL')+' ₪':'—'}`);
+  else L.push(`${x.id}. ${x.q.replace(/\s*\(.*?\)/g,'').trim()}: ${fmt(A[x.id])}`)});L.push('')});
+ return L.join('\n')};
+document.getElementById('send').addEventListener('click',()=>{
+ const miss=keys.filter(k=>!has(k)).map(k=>parseInt(k));const uq=[...new Set(miss)];
+ f.querySelectorAll('.q').forEach(q=>q.classList.toggle('miss',uq.includes(+q.id.slice(1))));
+ const err=document.getElementById('err');
+ if(uq.length){err.textContent=`חסרות תשובות בשאלות: ${uq.join(', ')}`;document.getElementById('q'+uq[0]).scrollIntoView({behavior:'smooth',block:'center'});return}
+ err.textContent='';const t=build();document.getElementById('out').textContent=t;
+ document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(t);
+ const d=document.getElementById('done');d.classList.add('on');d.scrollIntoView({behavior:'smooth'})});
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);e.target.textContent='הועתק ✓'}catch(x){e.target.textContent='סמן את הטקסט למטה והעתק ידנית'}});
+paint();
+const cv=document.getElementById('cv');
+const draw=()=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const pts=[];let y=H*.62;
+ for(let i=0;i<=40;i++){y+=Math.sin(i*1.7)*9+Math.cos(i*.6)*6+1.6;y=Math.max(18,Math.min(H-18,y));pts.push([W-i*W/40,y])}
+ const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ let g='';for(let i=1;i<4;i++)g+=`<line x1="0" x2="${W}" y1="${H*i/4}" y2="${H*i/4}" stroke="#2a2e39"/>`;for(let i=1;i<8;i++)g+=`<line y1="0" y2="${H}" x1="${W*i/8}" x2="${W*i/8}" stroke="#2a2e39"/>`;
+ const last=pts[pts.length-1];
+ cv.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2962ff" stop-opacity=".35"/><stop offset="1" stop-color="#2962ff" stop-opacity="0"/></linearGradient></defs>${g}<path d="${d} L${last[0]} ${H} L${W} ${H} Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#2962ff" stroke-width="2"/><circle cx="${pts[0][0]-2}" cy="${pts[0][1]}" r="4" fill="#26a69a"/><line x1="0" x2="${W}" y1="${pts[0][1]}" y2="${pts[0][1]}" stroke="#26a69a" stroke-dasharray="3 4" opacity=".6"/>`};
+const ro=new ResizeObserver(draw);ro.observe(cv);
+}
+</script>
+</body>
+</html>
